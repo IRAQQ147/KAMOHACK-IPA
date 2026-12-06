@@ -1,76 +1,820 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KAMOHACK-IPA</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منسّق الملابس والإطلالات</title>
+  <style>
+    :root {
+      --bg-1: #0b1120;
+      --bg-2: #17233b;
+      --bg-3: #134e4a;
+      --surface: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.16);
+      --accent: #2dd4bf;
+      --accent-dark: #042f2e;
+      --warn: #fcd34d;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
+    }
 
-<style>
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#111;
-color:white;
-}
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
 
-header{
-background:#000;
-padding:25px;
-text-align:center;
-font-size:32px;
-font-weight:bold;
-color:#00ff99;
-}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      color: var(--text);
+      padding: 20px 14px 60px;
+    }
 
-.container{
-padding:20px;
-}
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
 
-.card{
-background:#1b1b1b;
-padding:20px;
-border-radius:15px;
-margin-bottom:20px;
-box-shadow:0 0 10px rgba(0,255,153,.3);
-}
+    /* التوقيع المتحرك في وسط الشاشة */
+    .center-floating-box {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      z-index: 60;
+      background: rgba(10, 18, 34, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(45, 212, 191, 0.55);
+      border-radius: 18px;
+      padding: 13px 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 92vw;
+      animation: centerFloatMotion 4.5s ease-in-out infinite;
+    }
 
-.button{
-display:inline-block;
-padding:12px 20px;
-background:#00ff99;
-color:#000;
-text-decoration:none;
-font-weight:bold;
-border-radius:10px;
-}
-</style>
+    .center-floating-box.hidden {
+      display: none;
+    }
 
+    .center-floating-text {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+
+    @keyframes centerFloatMotion {
+      0% { transform: translate(calc(-50% - 26px), -50%); }
+      50% { transform: translate(calc(-50% + 26px), calc(-50% - 6px)); }
+      100% { transform: translate(calc(-50% - 26px), -50%); }
+    }
+
+    .header {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: rgba(45, 212, 191, 0.18);
+      color: #99f6e4;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 860px) {
+      .builder-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.12rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--subtle);
+      margin-bottom: 5px;
+    }
+
+    .field-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(252, 165, 165, 0.35);
+    }
+
+    /* معاينة الإطلالة */
+    .preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .preview-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .score-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .score-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    .score-tip {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* المكتبة والمحفوظات */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 22px 0 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.18rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-box {
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      font-size: 0.88rem;
+      outline: none;
+      min-width: 210px;
+    }
+
+    .filter-btn {
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.04rem;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .dots-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .footer-bar {
+      margin-top: 28px;
+      text-align: center;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
+  <div id="centerFloatingBox" class="center-floating-box" role="status" aria-live="polite">
+    <span class="center-floating-text">تم تطوير موقع بواسطة رواد عبدالله هاشم</span>
+    <button id="closeCenterBtn" class="close-btn" type="button" aria-label="إغلاق">×</button>
+  </div>
 
-<header>KAMOHACK-IPA</header>
+  <div class="container">
+    <header class="header">
+      <div>
+        <span class="tag">استوديو تنسيق الإطلالات</span>
+        <h1>منسّق الملابس اليومي</h1>
+        <p>اختر قطعك وألوانك، اختبر التناسق فوراً، واحفظ أفضل الإطلالات للرجوع إليها.</p>
+      </div>
+      <button id="randomOutfitBtn" class="btn btn-primary" type="button">اقترح لي تنسيقاً</button>
+    </header>
 
-<div class="container">
+    <section class="builder-layout">
+      <div class="panel">
+        <h2>ركّب إطلالتك</h2>
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="occasionSelect">المناسبة</label>
+            <select id="occasionSelect" class="field-select">
+              <option value="يومي">يومي / جامعة</option>
+              <option value="كاجوال">طلعة كاجوال</option>
+              <option value="رسمي">دوام / رسمي</option>
+              <option value="مسائي">مسائي</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="fitSelect">توازن القصّة</label>
+            <select id="fitSelect" class="field-select">
+              <option value="balanced">علوي واسع + بنطال مستقيم</option>
+              <option value="regular">قصّة معتدلة للقطعتين</option>
+              <option value="oversized">واسع بالكامل</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="topTypeSelect">القطعة العلوية</label>
+            <select id="topTypeSelect" class="field-select">
+              <option value="هودي">هودي</option>
+              <option value="تيشيرت سادة">تيشيرت سادة</option>
+              <option value="قميص">قميص</option>
+              <option value="بلوفر صوفي">بلوفر صوفي</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="topColorSelect">لون القطعة العلوية</label>
+            <select id="topColorSelect" class="field-select"></select>
+          </div>
+          <div>
+            <label class="field-label" for="layerSelect">جاكيت / طبقة إضافية</label>
+            <select id="layerSelect" class="field-select">
+              <option value="بدون">بدون طبقة إضافية</option>
+              <option value="جاكيت زيتي">جاكيت زيتي</option>
+              <option value="بليزر كحلي">بليزر كحلي</option>
+              <option value="معطف بني داكن">معطف بني داكن</option>
+              <option value="جاكيت جينز">جاكيت جينز</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="bottomTypeSelect">البنطال</label>
+            <select id="bottomTypeSelect" class="field-select">
+              <option value="جينز مستقيم">جينز مستقيم</option>
+              <option value="Cargo">بنطال Cargo</option>
+              <option value="بنطال قماش">بنطال قماش</option>
+              <option value="تشينو">بنطال تشينو</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="bottomColorSelect">لون البنطال</label>
+            <select id="bottomColorSelect" class="field-select"></select>
+          </div>
+          <div>
+            <label class="field-label" for="shoeColorSelect">الحذاء</label>
+            <select id="shoeColorSelect" class="field-select">
+              <option value="أبيض">حذاء رياضي أبيض</option>
+              <option value="أسود">حذاء أسود</option>
+              <option value="رمادي">حذاء رياضي رمادي</option>
+              <option value="بني">حذاء جلدي بني</option>
+            </select>
+          </div>
+        </div>
 
-<div class="card">
-<h2>TrollStore</h2>
-<p>Latest version</p>
-<a class="button" href="#">Download</a>
-</div>
+        <div class="btn-row">
+          <button id="saveOutfitBtn" class="btn btn-primary" type="button">حفظ في المفضلة</button>
+          <button id="copyOutfitBtn" class="btn btn-secondary" type="button">نسخ التنسيق</button>
+        </div>
+      </div>
 
-<div class="card">
-<h2>Spotify Premium</h2>
-<p>Latest IPA</p>
-<a class="button" href="#">Download</a>
-</div>
+      <div class="panel">
+        <h2>نتيجة التنسيق</h2>
+        <div id="previewList" class="preview-list"></div>
+        <div class="score-box">
+          <div class="score-head">
+            <span id="scoreLabel">تقييم التناسق</span>
+            <span id="scoreValue">92%</span>
+          </div>
+          <p id="scoreTip" class="score-tip"></p>
+        </div>
+      </div>
+    </section>
 
-<div class="card">
-<h2>YouTube Premium</h2>
-<p>Latest IPA</p>
-<a class="button" href="#">Download</a>
-</div>
+    <div class="section-head">
+      <h2>تنسيقات جاهزة</h2>
+      <div class="toolbar">
+        <input id="presetSearch" class="search-box" type="search" placeholder="ابحث بلون أو قطعة أو مناسبة..." />
+        <div id="presetFilters" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+    <div id="presetsGrid" class="grid"></div>
 
-</div>
+    <div class="section-head">
+      <h2>إطلالاتك المحفوظة</h2>
+    </div>
+    <div id="savedGrid" class="grid"></div>
 
+    <footer class="footer-bar">
+      منسّق الملابس — تم تطوير موقع بواسطة رواد عبدالله هاشم
+    </footer>
+  </div>
+
+  <script>
+    const SAVED_KEY = "RAWAD_OUTFIT_SAVED_V1";
+
+    const COLORS = {
+      "أبيض": { hex: "#f8fafc", neutral: true },
+      "أسود": { hex: "#0f172a", neutral: true },
+      "رمادي": { hex: "#94a3b8", neutral: true },
+      "بيج": { hex: "#d6c3a5", neutral: true },
+      "كحلي": { hex: "#1e3a5f", neutral: true },
+      "أزرق داكن": { hex: "#1d4ed8", neutral: false },
+      "زيتي": { hex: "#4d5d42", neutral: false },
+      "بني": { hex: "#5c4033", neutral: true },
+      "عنابي": { hex: "#7f1d1d", neutral: false }
+    };
+
+    const PRESETS = [
+      {
+        title: "شتوي يومي مريح",
+        occasion: "يومي",
+        fit: "balanced",
+        topType: "هودي",
+        topColor: "رمادي",
+        layer: "بدون",
+        bottomType: "Cargo",
+        bottomColor: "أسود",
+        shoeColor: "أبيض",
+        note: "مريح للحركة اليومية مع تباين نظيف بين الرمادي والأسود."
+      },
+      {
+        title: "كاجوال بطبقات متوازنة",
+        occasion: "كاجوال",
+        fit: "regular",
+        topType: "تيشيرت سادة",
+        topColor: "أبيض",
+        layer: "جاكيت زيتي",
+        bottomType: "جينز مستقيم",
+        bottomColor: "كحلي",
+        shoeColor: "أبيض",
+        note: "الزيتي يبرز بهدوء فوق الأبيض والكحلي دون ازدحام لوني."
+      },
+      {
+        title: "دوام مرتب بدون تكلّف",
+        occasion: "رسمي",
+        fit: "regular",
+        topType: "بلوفر صوفي",
+        topColor: "بيج",
+        layer: "بليزر كحلي",
+        bottomType: "بنطال قماش",
+        bottomColor: "رمادي",
+        shoeColor: "بني",
+        note: "تدرج دافئ ومرتب يناسب المكتب والاجتماعات."
+      },
+      {
+        title: "مسائي هادئ",
+        occasion: "مسائي",
+        fit: "regular",
+        topType: "قميص",
+        topColor: "أبيض",
+        layer: "معطف بني داكن",
+        bottomType: "تشينو",
+        bottomColor: "أسود",
+        shoeColor: "أسود",
+        note: "قاعدة سوداء وبيضاء تمنح المعطف البني حضوراً واضحاً."
+      }
+    ];
+
+    const occasionSelect = document.getElementById("occasionSelect");
+    const fitSelect = document.getElementById("fitSelect");
+    const topTypeSelect = document.getElementById("topTypeSelect");
+    const topColorSelect = document.getElementById("topColorSelect");
+    const layerSelect = document.getElementById("layerSelect");
+    const bottomTypeSelect = document.getElementById("bottomTypeSelect");
+    const bottomColorSelect = document.getElementById("bottomColorSelect");
+    const shoeColorSelect = document.getElementById("shoeColorSelect");
+
+    const previewList = document.getElementById("previewList");
+    const scoreLabel = document.getElementById("scoreLabel");
+    const scoreValue = document.getElementById("scoreValue");
+    const scoreTip = document.getElementById("scoreTip");
+
+    const presetSearch = document.getElementById("presetSearch");
+    const presetFilters = document.getElementById("presetFilters");
+    const presetsGrid = document.getElementById("presetsGrid");
+    const savedGrid = document.getElementById("savedGrid");
+
+    let activeOccasionFilter = "الكل";
+
+    function fillColorSelect(el, defaultColor) {
+      el.innerHTML = Object.keys(COLORS)
+        .map(name => `<option value="${name}">${name}</option>`)
+        .join("");
+      el.value = defaultColor;
+    }
+
+    function currentOutfit() {
+      return {
+        occasion: occasionSelect.value,
+        fit: fitSelect.value,
+        topType: topTypeSelect.value,
+        topColor: topColorSelect.value,
+        layer: layerSelect.value,
+        bottomType: bottomTypeSelect.value,
+        bottomColor: bottomColorSelect.value,
+        shoeColor: shoeColorSelect.value
+      };
+    }
+
+    function evaluateOutfit(o) {
+      let score = 88;
+      const tips = [];
+
+      const topNeutral = COLORS[o.topColor]?.neutral;
+      const bottomNeutral = COLORS[o.bottomColor]?.neutral;
+
+      if (o.topColor === o.bottomColor && o.topColor !== "أسود") {
+        score -= 10;
+        tips.push("تطابق لون القطعة العلوية والبنطال قد يبدو مسطحاً؛ جرّب كسره بدرجة أفتح أو أغمق.");
+      } else if (topNeutral || bottomNeutral) {
+        score += 6;
+        tips.push("وجود لون محايد يثبّت الإطلالة ويجعلها مريحة للعين.");
+      } else {
+        score -= 8;
+        tips.push("الجمع بين لونين بارزين معاً يحتاج قطعة محايدة تهدّئ التباين.");
+      }
+
+      if (o.occasion === "رسمي" && (o.topType === "هودي" || o.bottomType === "Cargo")) {
+        score -= 14;
+        tips.push("للمناسبات الرسمية والدوام، القميص أو البلوفر مع بنطال قماش خيار أنسب.");
+      }
+
+      if (o.fit === "oversized") {
+        score -= 4;
+        tips.push("القصّة الواسعة بالكامل تحتاج طولاً مضبوطاً حتى لا يبدو القوام أقصر.");
+      } else if (o.fit === "balanced") {
+        score += 3;
+      }
+
+      if (o.shoeColor === "بني" && o.bottomColor === "أسود") {
+        score -= 5;
+        tips.push("مع البنطال الأسود، الحذاء الأسود أو الأبيض يعطي انتقالاً أنظف من البني.");
+      }
+
+      score = Math.max(55, Math.min(98, score));
+      const label = score >= 88 ? "تناسق ممتاز" : score >= 76 ? "تناسق جيد" : "يحتاج تعديلاً بسيطاً";
+      return {
+        score,
+        label,
+        tip: tips[0] || "توزيع الألوان والقصّة متوازن ومناسب للمناسبة المختارة."
+      };
+    }
+
+    function swatchHtml(colorName) {
+      const hex = COLORS[colorName]?.hex || "#cbd5e1";
+      return `<span class="color-chip"><span class="swatch" style="background:${hex};"></span>${colorName}</span>`;
+    }
+
+    function renderPreview() {
+      const o = currentOutfit();
+      const result = evaluateOutfit(o);
+
+      previewList.innerHTML = `
+        <div class="preview-item"><span>العلوي: ${o.topType}</span>${swatchHtml(o.topColor)}</div>
+        <div class="preview-item"><span>الطبقة الإضافية</span><strong>${o.layer}</strong></div>
+        <div class="preview-item"><span>البنطال: ${o.bottomType}</span>${swatchHtml(o.bottomColor)}</div>
+        <div class="preview-item"><span>الحذاء</span>${swatchHtml(o.shoeColor)}</div>
+      `;
+
+      scoreLabel.textContent = result.label;
+      scoreValue.textContent = `${result.score}%`;
+      scoreTip.textContent = result.tip;
+    }
+
+    function applyOutfit(o) {
+      occasionSelect.value = o.occasion;
+      fitSelect.value = o.fit;
+      topTypeSelect.value = o.topType;
+      topColorSelect.value = o.topColor;
+      layerSelect.value = o.layer;
+      bottomTypeSelect.value = o.bottomType;
+      bottomColorSelect.value = o.bottomColor;
+      shoeColorSelect.value = o.shoeColor;
+      renderPreview();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderPresetFilters() {
+      const cats = ["الكل", "يومي", "كاجوال", "رسمي", "مسائي"];
+      presetFilters.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-btn" + (cat === activeOccasionFilter ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          activeOccasionFilter = cat;
+          renderPresetFilters();
+          renderPresets();
+        });
+        presetFilters.appendChild(btn);
+      });
+    }
+
+    function renderPresets() {
+      const q = presetSearch.value.trim().toLowerCase();
+      const list = PRESETS.filter(p => {
+        const okCat = activeOccasionFilter === "الكل" || p.occasion === activeOccasionFilter;
+        const blob = `${p.title} ${p.occasion} ${p.topType} ${p.topColor} ${p.layer} ${p.bottomType} ${p.bottomColor} ${p.note}`.toLowerCase();
+        return okCat && (!q || blob.includes(q));
+      });
+
+      presetsGrid.innerHTML = "";
+      if (!list.length) {
+        presetsGrid.innerHTML = `<div class="card"><p>لا توجد تنسيقات مطابقة لبحثك.</p></div>`;
+        return;
+      }
+
+      list.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <span class="tag" style="align-self:flex-start;margin:0;">${p.occasion}</span>
+          <h3>${p.title}</h3>
+          <div class="dots-row">
+            <span class="swatch" style="background:${COLORS[p.topColor].hex};"></span>
+            <span class="swatch" style="background:${COLORS[p.bottomColor].hex};"></span>
+            <span class="swatch" style="background:${COLORS[p.shoeColor].hex};"></span>
+            <span style="font-size:0.8rem;color:#94a3b8;">${p.topType} + ${p.bottomType}</span>
+          </div>
+          <p>${p.note}</p>
+          <button class="btn btn-secondary" type="button">جرّب هذا التنسيق</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => applyOutfit(p));
+        presetsGrid.appendChild(card);
+      });
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(SAVED_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveList(list) {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+    }
+
+    function renderSaved() {
+      const list = loadSaved();
+      savedGrid.innerHTML = "";
+      if (!list.length) {
+        savedGrid.innerHTML = `<div class="card"><p>لم تحفظ أي إطلالة بعد. اضغط «حفظ في المفضلة» لإضافتها هنا.</p></div>`;
+        return;
+      }
+
+      list.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <span class="tag" style="align-self:flex-start;margin:0;">${item.occasion}</span>
+          <h3>${item.topType} (${item.topColor}) + ${item.bottomType} (${item.bottomColor})</h3>
+          <p>الطبقة: ${item.layer} • الحذاء: ${item.shoeColor}</p>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" type="button" style="flex:1;">تطبيق</button>
+            <button class="btn btn-danger" type="button">حذف</button>
+          </div>
+        `;
+        const [useBtn, delBtn] = card.querySelectorAll("button");
+        useBtn.addEventListener("click", () => applyOutfit(item));
+        delBtn.addEventListener("click", () => {
+          const next = loadSaved().filter((_, i) => i !== idx);
+          saveList(next);
+          renderSaved();
+        });
+        savedGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById("randomOutfitBtn").addEventListener("click", () => {
+      const occ = occasionSelect.value;
+      const matching = PRESETS.filter(p => p.occasion === occ);
+      const pool = matching.length ? matching : PRESETS;
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      applyOutfit(picked);
+    });
+
+    document.getElementById("saveOutfitBtn").addEventListener("click", () => {
+      const list = loadSaved();
+      list.unshift(currentOutfit());
+      saveList(list.slice(0, 12));
+      renderSaved();
+    });
+
+    document.getElementById("copyOutfitBtn").addEventListener("click", async () => {
+      const o = currentOutfit();
+      const text = `تنسيق (${o.occasion}): ${o.topType} ${o.topColor} | ${o.layer} | ${o.bottomType} ${o.bottomColor} | حذاء ${o.shoeColor}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("تم نسخ التنسيق.");
+      } catch {
+        alert(text);
+      }
+    });
+
+    [
+      occasionSelect,
+      fitSelect,
+      topTypeSelect,
+      topColorSelect,
+      layerSelect,
+      bottomTypeSelect,
+      bottomColorSelect,
+      shoeColorSelect
+    ].forEach(el => el.addEventListener("change", renderPreview));
+
+    document.getElementById("closeCenterBtn").addEventListener("click", () => {
+      document.getElementById("centerFloatingBox").classList.add("hidden");
+    });
+
+    presetSearch.addEventListener("input", renderPresets);
+
+    fillColorSelect(topColorSelect, "أبيض");
+    fillColorSelect(bottomColorSelect, "كحلي");
+    layerSelect.value = "جاكيت زيتي";
+    renderPreview();
+    renderPresetFilters();
+    renderPresets();
+    renderSaved();
+  </script>
 </body>
 </html>
